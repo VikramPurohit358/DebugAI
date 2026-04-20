@@ -268,7 +268,9 @@ export default function History() {
 
       <ConfirmModal 
         isOpen={!!confirmDeleteId} 
+        title="Confirm Delete"
         message="Are you sure you want to delete this session? This action cannot be undone."
+        confirmText="Delete"
         onConfirm={handleConfirmDelete}
         onCancel={() => setConfirmDeleteId(null)}
       />

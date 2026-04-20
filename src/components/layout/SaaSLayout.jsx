@@ -1,14 +1,17 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { signOut } from 'firebase/auth';
 import { auth } from '../../config/firebase';
+import ConfirmModal from './ConfirmModal';
 
 export default function SaaSLayout({ children }) {
   const { currentUser } = useAuth();
   const location = useLocation();
+  const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
 
   const handleLogout = async () => {
+    setIsLogoutConfirmOpen(false);
     try {
       await signOut(auth);
     } catch (error) {
@@ -59,7 +62,7 @@ export default function SaaSLayout({ children }) {
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="max-w-[12rem] truncate text-slate-500">{currentUser.email}</span>
                 <button
-                  onClick={handleLogout}
+                  onClick={() => setIsLogoutConfirmOpen(true)}
                   className="rounded-md border border-terracotta-300 px-3 py-2 font-medium text-terracotta-700 hover:bg-terracotta-50"
                 >
                   Logout
@@ -75,6 +78,15 @@ export default function SaaSLayout({ children }) {
       <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         {children}
       </main>
+
+      <ConfirmModal
+        isOpen={isLogoutConfirmOpen}
+        title="Confirm Logout"
+        message="Are you sure you want to log out?"
+        confirmText="Logout"
+        onConfirm={handleLogout}
+        onCancel={() => setIsLogoutConfirmOpen(false)}
+      />
 
       <Link
         to="/plans"
